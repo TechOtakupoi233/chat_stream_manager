@@ -3,7 +3,7 @@
 
   const host = document.querySelector(".html-sandbox-host");
   const root = host && host.shadowRoot ? host.shadowRoot : document;
-  const app = root.querySelector("#stream-cleaner-app");
+  const app = root.querySelector("#stream-manager-app");
   if (!app) return;
 
   // 幂等清理：脚本重载前释放上一实例的定时器与事件监听
@@ -15,7 +15,7 @@
     }
   }
 
-  const API_BASE = "/webui/api/stream-cleaner";
+  const API_BASE = "/webui/api/stream-manager";
   const timers = new Set();
   const disposers = [];
 

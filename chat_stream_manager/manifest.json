@@ -1,5 +1,5 @@
 {
-    "name": "chat_stream_cleaner",
+    "name": "chat_stream_manager",
     "display_name": "消息流批量清理",
     "version": "0.1.0",
     "description": "在 WebUI 插件中心提供消息流管理页面，安全地批量彻底删除核心聊天流及其消息与动作记录（不触碰任何其他插件数据）",
@@ -17,7 +17,7 @@
     "include": [
         {
             "component_type": "router",
-            "component_name": "stream_cleaner",
+            "component_name": "stream_manager",
             "dependencies": [],
             "enabled": true
         },

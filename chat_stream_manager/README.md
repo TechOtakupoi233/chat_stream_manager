@@ -1,4 +1,4 @@
-# 消息流批量清理（chat_stream_cleaner）
+# 消息流批量清理（chat_stream_manager）
 
 一个独立、安全、零侵入的 Neo-MoFox 插件：在 `neo-mofox-webui` 的「插件中心」侧边栏增加 **「消息流管理」** 页面，用于查看、筛选并批量彻底删除核心聊天流及其历史消息与动作记录。
 
@@ -35,16 +35,16 @@
 ```text
 <Neo-MoFox>/
 └── plugins/
-    └── chat_stream_cleaner/      # 本目录（包含 manifest.json、plugin.py、ui/ 等）
+    └── chat_stream_manager/      # 本目录（包含 manifest.json、plugin.py、ui/ 等）
 ```
 
 步骤：
 
-1. 将本仓库中的 `chat_stream_cleaner/` 整个目录复制到 `<Neo-MoFox>/plugins/chat_stream_cleaner/`：
+1. 将本仓库中的 `chat_stream_manager/` 整个目录复制到 `<Neo-MoFox>/plugins/chat_stream_manager/`：
 
    ```bash
-   git clone <repo-url> /tmp/neo-mofox-stream-cleaner
-   cp -r /tmp/neo-mofox-stream-cleaner/chat_stream_cleaner <Neo-MoFox>/plugins/chat_stream_cleaner
+   git clone <repo-url> /tmp/chat_stream_manager
+   cp -r /tmp/chat_stream_manager/chat_stream_manager <Neo-MoFox>/plugins/chat_stream_manager
    ```
 
 2. 重启 Neo-MoFox（或重载插件）。
@@ -67,7 +67,7 @@
 
 ## HTTP API
 
-- 前缀：`/webui/api/stream-cleaner`
+- 前缀：`/webui/api/stream-manager`
 - 鉴权：所有端点挂载 `VerifiedDep`（`from src.core.utils.security import VerifiedDep`），复用 WebUI 原生 Bearer Token / `X-API-Key`
 - 响应信封（兼容 `sys.request` 拦截器）：
 
@@ -160,12 +160,12 @@ MOFOX="C:/bot/Neo-Mofox/mofox-d2b604c5-f082-4aad-b75f-75758c326dda/mofox"
 PY="$MOFOX/.venv/Scripts/python.exe"
 
 # 1) 插件规范检查（0 FAIL）
-"$PY" verify_plugin.py <repo>/chat_stream_cleaner --project-root "$MOFOX"
+"$PY" verify_plugin.py <repo>/chat_stream_manager --project-root "$MOFOX"
 
 # 2) Ruff（使用框架配置）
-uvx ruff check --config "$MOFOX/pyproject.toml" <repo>/chat_stream_cleaner
+uvx ruff check --config "$MOFOX/pyproject.toml" <repo>/chat_stream_manager
 
-# 3) 复制到 plugins/chat_stream_cleaner/ 后启动，确认日志出现：
-#    「已注册 WebUI 页面: chat_stream_cleaner/stream-manager (mode=html)」
+# 3) 复制到 plugins/chat_stream_manager/ 后启动，确认日志出现：
+#    「已注册 WebUI 页面: chat_stream_manager/stream-manager (mode=html)」
 # 4) 浏览器进入 插件中心 → 消息流管理，手工验证列表/筛选/多选/预览/删除/亮暗色主题
 ```

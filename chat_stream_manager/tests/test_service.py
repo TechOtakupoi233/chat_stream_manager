@@ -17,8 +17,8 @@ from helpers import (
 )
 from sqlalchemy import event, select
 
-from chat_stream_cleaner.config import ChatStreamCleanerConfig
-from chat_stream_cleaner.service import (
+from chat_stream_manager.config import ChatStreamCleanerConfig
+from chat_stream_manager.service import (
     ChatStreamCleanerService,
     PluginDisabledError,
     StreamCleanerError,

@@ -10,10 +10,10 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-import chat_stream_cleaner.plugin as plugin_module
-from chat_stream_cleaner.config import ChatStreamCleanerConfig
-from chat_stream_cleaner.plugin import ChatStreamCleanerPlugin
-from chat_stream_cleaner.router import StreamCleanerRouter
+import chat_stream_manager.plugin as plugin_module
+from chat_stream_manager.config import ChatStreamCleanerConfig
+from chat_stream_manager.plugin import ChatStreamCleanerPlugin
+from chat_stream_manager.router import StreamCleanerRouter
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
 
@@ -53,7 +53,7 @@ def test_manifest_declares_webui_dependency_and_router() -> None:
     """manifest 需声明 WebUI 依赖、plugin_ui 组件与 router。"""
 
     manifest = json.loads((PLUGIN_ROOT / "manifest.json").read_text(encoding="utf-8"))
-    assert manifest["name"] == "chat_stream_cleaner"
+    assert manifest["name"] == "chat_stream_manager"
     assert manifest["display_name"] == "消息流批量清理"
     assert manifest["version"] == "0.1.0"
     assert manifest["entry_point"] == "plugin.py"
@@ -66,7 +66,7 @@ def test_manifest_declares_webui_dependency_and_router() -> None:
         item for item in manifest["include"] if item["component_type"] == "router"
     ]
     assert len(router_components) == 1
-    assert router_components[0]["component_name"] == "stream_cleaner"
+    assert router_components[0]["component_name"] == "stream_manager"
 
 
 def test_config_defaults_and_validation() -> None:
@@ -143,7 +143,7 @@ async def test_plugin_load_registers_html_page_with_assets(
 
     assert len(ui.registered) == 1
     kwargs = ui.registered[0]
-    assert kwargs["plugin_name"] == "chat_stream_cleaner"
+    assert kwargs["plugin_name"] == "chat_stream_manager"
     assert kwargs["page_id"] == "stream-manager"
     assert kwargs["title"] == "消息流管理"
     assert kwargs["icon"] == "delete_sweep"
@@ -172,7 +172,7 @@ async def test_plugin_unload_unregisters_pages(monkeypatch: pytest.MonkeyPatch) 
 
     await plugin.on_plugin_unloaded()
 
-    assert ui.unregistered == ["chat_stream_cleaner"]
+    assert ui.unregistered == ["chat_stream_manager"]
 
 
 async def test_plugin_load_degrades_when_webui_missing(
@@ -200,7 +200,7 @@ async def test_plugin_load_degrades_when_path_is_mfp_file(
     """被误打包成 .mfp（非目录）时跳过页面注册且不抛异常。"""
 
     ui = _FakeUIService()
-    fake_mfp = tmp_path / "chat_stream_cleaner.mfp"
+    fake_mfp = tmp_path / "chat_stream_manager.mfp"
     fake_mfp.write_text("not a directory", encoding="utf-8")
     log_api = sys.modules["src.app.plugin_system.api.log_api"]
     log_api.LOG_RECORDS.clear()  # type: ignore[attr-defined]
@@ -253,6 +253,6 @@ def test_plugin_components_and_metadata() -> None:
     """插件元数据与组件列表正确。"""
 
     plugin = ChatStreamCleanerPlugin()
-    assert plugin.plugin_name == "chat_stream_cleaner"
+    assert plugin.plugin_name == "chat_stream_manager"
     assert plugin.plugin_version == "0.1.0"
     assert plugin.get_components() == [StreamCleanerRouter]

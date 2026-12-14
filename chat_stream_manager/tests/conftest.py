@@ -1,7 +1,7 @@
 """测试用框架桩与包加载。
 
 在单元测试环境模拟 Neo-MoFox 的最小接口（日志、BasePlugin、BaseRouter、
-VerifiedDep 等），把插件目录以 ``chat_stream_cleaner`` 包名加载，从而在不依赖
+VerifiedDep 等），把插件目录以 ``chat_stream_manager`` 包名加载，从而在不依赖
 完整框架的情况下验证业务逻辑、鉴权与生命周期代码。真实框架验收命令见 README。
 """
 

@@ -8,8 +8,8 @@ from conftest import TEST_TOKEN
 from fastapi.testclient import TestClient
 from helpers import ChatStreams, CleanerEnv, seed_basic
 
-from chat_stream_cleaner.config import ChatStreamCleanerConfig
-from chat_stream_cleaner.router import StreamCleanerRouter
+from chat_stream_manager.config import ChatStreamCleanerConfig
+from chat_stream_manager.router import StreamCleanerRouter
 
 AUTH_HEADERS = {"Authorization": f"Bearer {TEST_TOKEN}"}
 
@@ -37,8 +37,8 @@ def test_router_metadata() -> None:
 
     env = CleanerEnv()
     router = StreamCleanerRouter(_PluginStub(env.config, env.service))
-    assert router.name == "stream_cleaner"
-    assert router.custom_route_path == "/webui/api/stream-cleaner"
+    assert router.name == "stream_manager"
+    assert router.custom_route_path == "/webui/api/stream-manager"
     assert router.cors_origins == ["*"]
 
 

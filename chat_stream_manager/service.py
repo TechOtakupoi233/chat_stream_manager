@@ -25,7 +25,7 @@ from src.app.plugin_system.api.log_api import get_logger
 
 from .config import ChatStreamCleanerConfig
 
-logger = get_logger("chat_stream_cleaner.service", display="Chat Stream Cleaner")
+logger = get_logger("chat_stream_manager.service", display="Chat Stream Cleaner")
 
 _PERSON_NAME_ATTRS = ("nickname", "remark", "cardname", "person_name", "alias", "name")
 _MILLISECOND_THRESHOLD = 1e12
@@ -664,7 +664,7 @@ class ChatStreamCleanerService:
 
         if not self._config.enabled:
             raise PluginDisabledError(
-                "插件已在配置中关闭（chat_stream_cleaner.enabled = false）"
+                "插件已在配置中关闭（chat_stream_manager.enabled = false）"
             )
         ids = self._normalize_stream_ids(stream_ids)
         deps = self._require_deps()

@@ -13,7 +13,7 @@ from .config import ChatStreamCleanerConfig
 from .router import StreamCleanerRouter
 from .service import ChatStreamCleanerService
 
-logger = get_logger("chat_stream_cleaner", display="消息流批量清理")
+logger = get_logger("chat_stream_manager", display="消息流批量清理")
 
 UI_SERVICE_NAME = "neo-mofox-webui:service:plugin_ui"
 UI_PAGE_ID = "stream-manager"
@@ -115,7 +115,7 @@ def _resolve_ui_service() -> Any | None:
 class ChatStreamCleanerPlugin(BasePlugin):
     """在 WebUI 插件中心提供「消息流管理」页面。"""
 
-    plugin_name = "chat_stream_cleaner"
+    plugin_name = "chat_stream_manager"
     plugin_description = "查看并批量彻底删除核心聊天流及其消息与动作记录"
     plugin_version = "0.1.0"
     configs = [ChatStreamCleanerConfig]
@@ -148,7 +148,7 @@ class ChatStreamCleanerPlugin(BasePlugin):
         if plugin_root is None or not plugin_root.is_dir():
             logger.error(
                 "HTML 插件页面需以文件夹形态安装"
-                "（<Neo-MoFox>/plugins/chat_stream_cleaner/），"
+                "（<Neo-MoFox>/plugins/chat_stream_manager/），"
                 f"当前路径不是目录（{plugin_root}），"
                 "已跳过页面注册，HTTP API 仍可用"
             )

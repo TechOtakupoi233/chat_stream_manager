@@ -18,7 +18,7 @@ from .service import (
     StreamCleanerError,
 )
 
-logger = get_logger("chat_stream_cleaner.router", display="Chat Stream Cleaner Router")
+logger = get_logger("chat_stream_manager.router", display="Chat Stream Cleaner Router")
 
 
 class _CleanerPluginProtocol(Protocol):
@@ -68,9 +68,9 @@ def _error(status_code: int, message: str, code: int | None = None) -> JSONRespo
 class StreamCleanerRouter(BaseRouter):
     """向 WebUI 暴露消息流管理 API。"""
 
-    name = "stream_cleaner"
+    name = "stream_manager"
     description = "消息流列表查询、删除预览与批量彻底删除"
-    custom_route_path = "/webui/api/stream-cleaner"
+    custom_route_path = "/webui/api/stream-manager"
     cors_origins = ["*"]
 
     @property

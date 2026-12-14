@@ -9,7 +9,7 @@
   box-sizing: border-box;
 }
 
-.stream-cleaner-app {
+.stream-manager-app {
   --sc-surface: var(--md-sys-color-surface, #fdf8fd);
   --sc-container: var(--md-sys-color-surface-container, #f3edf7);
   --sc-container-high: var(--md-sys-color-surface-container-high, #ece6f0);
@@ -833,7 +833,7 @@
 /* ---------- 移动端适配 ---------- */
 
 @media (max-width: 720px) {
-  .stream-cleaner-app {
+  .stream-manager-app {
     gap: 10px;
   }
 
