@@ -1,23 +1,8 @@
-# chat_stream_manager
+# Chat Stream Manager
 
-Neo-MoFox WebUI 消息流批量清理插件（`chat_stream_manager`）。
+Neo-MoFox WebUI 消息流管理插件（`chat_stream_manager`）。
 
-插件源码、安装说明与文档位于 [`chat_stream_manager/README.md`](chat_stream_manager/README.md)。
+消息流管理插件旨在提供一个人工管理消息流的方式，以应对一些特别的需求。
 
-## 快速安装
-
-> 必须以**文件夹**形式安装到 `<Neo-MoFox>/plugins/chat_stream_manager/`，不要打成 `.mfp`。
-
-```bash
-git clone <repo-url> /tmp/chat_stream_manager
-cp -r /tmp/chat_stream_manager/chat_stream_manager <Neo-MoFox>/plugins/chat_stream_manager
-```
-
-启动后打开 WebUI：**插件中心 → 消息流管理**。
-
-## 测试
-
-```bash
-pip install pytest pytest-asyncio sqlalchemy aiosqlite fastapi httpx
-python -m pytest -p no:pylama
-```
+### 功能
+插件在 WebUI 新增一个页面：**插件中心 → 消息流管理**。你可以通过此页面批量删除消息流。
