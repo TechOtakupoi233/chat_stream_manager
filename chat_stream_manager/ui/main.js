@@ -63,7 +63,7 @@
     } catch (_err) {
       /* sys 未注入 */
     }
-    const keys = ["__plugin_sys_stream-manager", "__plugin_sys_stream_manager", "__plugin_sys"];
+    const keys = ["__plugin_sys_stream_manager", "__plugin_sys"];
     for (const key of keys) {
       if (window[key]) return window[key];
     }
@@ -585,6 +585,14 @@
       error: "",
     };
     renderModal();
+    // HtmlSandbox 的 :host 带 contain: layout，position: fixed 以内容为包含块；
+    // 列表较长时弹窗可能落在视口之外，打开后主动滚入视口居中。
+    if (el.modal) {
+      const dialog = el.modal.querySelector(".sc-modal");
+      if (dialog && typeof dialog.scrollIntoView === "function") {
+        dialog.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    }
   }
 
   function closeModal() {
@@ -754,7 +762,7 @@
       return;
     }
     if (!state.editMode) return;
-    if (event.target.closest && event.target.closest("input")) return;
+    if (event.target.closest && event.target.closest("label.sc-row-check, input")) return;
     const row = event.target.closest && event.target.closest("[data-row-id]");
     if (!row) return;
     toggleRowSelection(row.getAttribute("data-row-id") || "");

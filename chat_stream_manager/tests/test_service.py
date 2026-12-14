@@ -6,7 +6,16 @@ from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
-from helpers import (
+from sqlalchemy import event, select
+
+from ..config import ChatStreamCleanerConfig
+from ..service import (
+    ChatStreamCleanerService,
+    PluginDisabledError,
+    StreamCleanerError,
+    normalize_time,
+)
+from .helpers import (
     ActionRecords,
     ChatStreams,
     CleanerEnv,
@@ -14,15 +23,6 @@ from helpers import (
     OtherPluginData,
     PersonInfo,
     seed_basic,
-)
-from sqlalchemy import event, select
-
-from chat_stream_manager.config import ChatStreamCleanerConfig
-from chat_stream_manager.service import (
-    ChatStreamCleanerService,
-    PluginDisabledError,
-    StreamCleanerError,
-    normalize_time,
 )
 
 

@@ -71,7 +71,7 @@ class StreamCleanerRouter(BaseRouter):
     name = "stream_manager"
     description = "消息流列表查询、删除预览与批量彻底删除"
     custom_route_path = "/webui/api/stream-manager"
-    cors_origins = ["*"]
+    cors_origins = ["*"]  # noqa: RUF012
 
     @property
     def cleaner_plugin(self) -> _CleanerPluginProtocol:
@@ -87,7 +87,7 @@ class StreamCleanerRouter(BaseRouter):
             return _error(403, str(exc) or "插件已禁用")
         if isinstance(exc, StreamCleanerError):
             return _error(400, str(exc) or "请求参数错误")
-        logger.error(f"消息流清理接口异常: {exc}", exc_info=True)
+        logger.error(f"消息流清理接口异常: {exc}", exc_info=exc)
         return _error(500, "服务器内部错误，请查看插件日志")
 
     def register_endpoints(self) -> None:

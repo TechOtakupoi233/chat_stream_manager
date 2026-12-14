@@ -10,7 +10,7 @@ from __future__ import annotations
 import sys
 import types
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from pydantic import BaseModel
@@ -120,7 +120,7 @@ class BasePlugin:
     plugin_name = ""
     plugin_description = ""
     plugin_version = ""
-    configs: list[type] = []
+    configs: ClassVar[list[type]] = []
 
     def __init__(self, config: BaseModel | None = None) -> None:
         self.config = config
@@ -141,7 +141,7 @@ class BaseRouter:
     name = ""
     description = ""
     custom_route_path = ""
-    cors_origins: list[str] = []
+    cors_origins: ClassVar[list[str]] = []
 
     def __init__(self, plugin: Any) -> None:
         self.plugin = plugin
@@ -184,9 +184,8 @@ TEST_TOKEN = "test-token"
 def _verify_dependency(request: Request) -> None:
     authorization = request.headers.get("authorization", "")
     api_key = request.headers.get("x-api-key", "")
-    if authorization == f"Bearer {TEST_TOKEN}" or api_key == TEST_TOKEN:
-        return None
-    raise HTTPException(status_code=401, detail="未鉴权")
+    if authorization != f"Bearer {TEST_TOKEN}" and api_key != TEST_TOKEN:
+        raise HTTPException(status_code=401, detail="未鉴权")
 
 
 sys.modules["src.core.utils.security"].VerifiedDep = Depends(_verify_dependency)  # type: ignore[attr-defined]
@@ -196,8 +195,9 @@ sys.modules["src.core.utils.security"].VerifiedDep = Depends(_verify_dependency)
 # 通用异步 fixture
 # ---------------------------------------------------------------------------
 
-import pytest_asyncio  # noqa: E402
-from helpers import CleanerEnv  # noqa: E402
+import pytest_asyncio
+
+from .helpers import CleanerEnv
 
 
 @pytest_asyncio.fixture

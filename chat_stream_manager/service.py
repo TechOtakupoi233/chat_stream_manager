@@ -279,7 +279,7 @@ def normalize_time(raw: Any) -> tuple[str | None, float | None]:
         if numeric is not None:
             return normalize_time(numeric)
         try:
-            moment = datetime.fromisoformat(text.replace("Z", "+00:00"))
+            moment = datetime.fromisoformat(text)
         except ValueError:
             return None, None
         return normalize_time(moment)
@@ -888,8 +888,8 @@ __all__ = [
     "BatchDeleteResult",
     "BatchDeleteSummary",
     "ChatStreamCleanerService",
-    "DeletedItem",
     "DeletePreviewData",
+    "DeletedItem",
     "FailedItem",
     "FrameworkDeps",
     "PluginDisabledError",

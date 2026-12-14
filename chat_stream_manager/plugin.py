@@ -16,7 +16,7 @@ from .service import ChatStreamCleanerService
 logger = get_logger("chat_stream_manager", display="消息流批量清理")
 
 UI_SERVICE_NAME = "neo-mofox-webui:service:plugin_ui"
-UI_PAGE_ID = "stream-manager"
+UI_PAGE_ID = "stream_manager"
 UI_ASSETS = {
     "entry_html": "ui/index.html",
     "styles": ["ui/styles.css"],
@@ -69,7 +69,10 @@ def _query_plugin_path(plugin_name: str) -> Path | None:
                     continue
                 try:
                     raw = getter(plugin_name)
-                except Exception:
+                except Exception as exc:
+                    logger.debug(
+                        f"通过 plugin_manager.{attribute} 查询插件路径失败: {exc}"
+                    )
                     continue
                 if raw:
                     return Path(str(raw)).resolve()
@@ -116,9 +119,7 @@ class ChatStreamCleanerPlugin(BasePlugin):
     """在 WebUI 插件中心提供「消息流管理」页面。"""
 
     plugin_name = "chat_stream_manager"
-    plugin_description = "查看并批量彻底删除核心聊天流及其消息与动作记录"
-    plugin_version = "0.1.0"
-    configs = [ChatStreamCleanerConfig]
+    configs = [ChatStreamCleanerConfig]  # noqa: RUF012
 
     def __init__(self, config: ChatStreamCleanerConfig | None = None) -> None:
         """初始化插件与核心服务。"""

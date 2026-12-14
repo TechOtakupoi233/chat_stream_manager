@@ -7,8 +7,8 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.pool import StaticPool
 
-from chat_stream_manager.config import ChatStreamCleanerConfig
-from chat_stream_manager.service import ChatStreamCleanerService, FrameworkDeps
+from ..config import ChatStreamCleanerConfig
+from ..service import ChatStreamCleanerService, FrameworkDeps
 
 
 class TestBase(DeclarativeBase):

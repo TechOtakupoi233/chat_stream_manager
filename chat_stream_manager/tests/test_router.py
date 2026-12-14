@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from conftest import TEST_TOKEN
 from fastapi.testclient import TestClient
-from helpers import ChatStreams, CleanerEnv, seed_basic
 
-from chat_stream_manager.config import ChatStreamCleanerConfig
-from chat_stream_manager.router import StreamCleanerRouter
+from ..config import ChatStreamCleanerConfig
+from ..router import StreamCleanerRouter
+from .conftest import TEST_TOKEN
+from .helpers import ChatStreams, CleanerEnv, seed_basic
 
 AUTH_HEADERS = {"Authorization": f"Bearer {TEST_TOKEN}"}
 

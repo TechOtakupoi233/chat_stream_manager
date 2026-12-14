@@ -48,7 +48,7 @@
    ```
 
 2. 重启 Neo-MoFox（或重载插件）。
-3. 打开 WebUI：**插件中心 → 消息流管理**。
+3. 打开 WebUI：**插件中心 → 消息流管理**（页面路由：`/plugins/chat_stream_manager/stream_manager`）。
 
 若误将插件打包为 `.mfp` 加载，插件会在日志中打印明确提示并**跳过页面注册**，HTTP API 仍可用，不影响其他功能。
 
@@ -132,7 +132,8 @@
   - 脚本通过 `document.querySelector(".html-sandbox-host").shadowRoot` 定位 DOM，不使用 `document.getElementById`；
   - 优先使用 `sys.request` / `sys.ui.toast`，`entry_html` 不含 `<iframe>` / `<object>` / `<embed>`；
   - 脚本重载前通过 `window.__scDispose` 释放定时器与监听，避免泄漏。
-- **框架规范**：不使用 `logger.exception`（统一 `logger.error(..., exc_info=True)`），不使用裸 `asyncio.create_task`。
+- **框架规范**：不使用 `logger.exception`（Neo-MoFox 的 `Logger` 无此方法，统一 `logger.error(..., exc_info=True)`），不使用裸 `asyncio.create_task`。
+  Ruff 的 `G201`（建议改 `logger.exception`）与 `BLE001`（宽泛捕获 `Exception`）在本插件属误报，检查时用 `--ignore G201,BLE001` 忽略。
 
 ## 已知边界
 
@@ -151,7 +152,7 @@ pip install pytest pytest-asyncio sqlalchemy aiosqlite fastapi httpx
 python -m pytest -p no:pylama
 ```
 
-覆盖：三表彻底删除与跨表隔离、`delete_action_records=False`、查询/内存/`alru_cache` 缓存失效、处理中跳过与 `force`、批量上限、去重与不存在流、禁用状态、单条失败隔离、列表聚合无 N+1、路由鉴权/信封/422、生命周期注册/卸载与降级、静态资源规范。
+覆盖：三表彻底删除与跨表隔离、`delete_action_records=False`、查询/内存/`alru_cache` 缓存失效、处理中跳过与 `force`、批量上限、去重与不存在流、禁用状态、单条失败隔离、列表聚合无 N+1、路由鉴权/信封/422、生命周期注册/卸载与降级、静态资源规范、按 `PluginManager._load_from_folder` 顺序加载无循环导入、`page_id` 为合法 JS 标识符。
 
 ### 本机 Neo-MoFox 实装验证
 
@@ -162,10 +163,13 @@ PY="$MOFOX/.venv/Scripts/python.exe"
 # 1) 插件规范检查（0 FAIL）
 "$PY" verify_plugin.py <repo>/chat_stream_manager --project-root "$MOFOX"
 
-# 2) Ruff（使用框架配置）
-uvx ruff check --config "$MOFOX/pyproject.toml" <repo>/chat_stream_manager
+# 2) Ruff（使用框架配置；G201/BLE001 为误报，见上文框架规范）
+uvx ruff check --config "$MOFOX/pyproject.toml" --ignore G201,BLE001 <repo>/chat_stream_manager
+
+# 2.5) mpdt 插件检查（期望 0 错误；G201/BLE001 为可忽略警告）
+mpdt plugin check --fix --level info <repo>/chat_stream_manager
 
 # 3) 复制到 plugins/chat_stream_manager/ 后启动，确认日志出现：
-#    「已注册 WebUI 页面: chat_stream_manager/stream-manager (mode=html)」
+#    「已注册 WebUI 页面: chat_stream_manager/stream_manager (mode=html)」
 # 4) 浏览器进入 插件中心 → 消息流管理，手工验证列表/筛选/多选/预览/删除/亮暗色主题
 ```

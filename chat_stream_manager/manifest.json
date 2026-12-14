@@ -30,7 +30,8 @@
     ],
     "api_version": {
         "log_api": "1.0.0",
-        "send_api": "1.0.0"
+        "service_api": "1.0.0",
+        "plugin_api": "1.0.0"
     },
     "python_dependencies": [],
     "categories": [

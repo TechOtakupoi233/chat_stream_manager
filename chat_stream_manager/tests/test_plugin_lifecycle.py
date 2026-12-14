@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -11,9 +12,10 @@ import pytest
 from pydantic import ValidationError
 
 import chat_stream_manager.plugin as plugin_module
-from chat_stream_manager.config import ChatStreamCleanerConfig
-from chat_stream_manager.plugin import ChatStreamCleanerPlugin
-from chat_stream_manager.router import StreamCleanerRouter
+
+from ..config import ChatStreamCleanerConfig
+from ..plugin import ChatStreamCleanerPlugin
+from ..router import StreamCleanerRouter
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
 
@@ -67,6 +69,11 @@ def test_manifest_declares_webui_dependency_and_router() -> None:
     ]
     assert len(router_components) == 1
     assert router_components[0]["component_name"] == "stream_manager"
+    assert manifest["api_version"] == {
+        "log_api": "1.0.0",
+        "service_api": "1.0.0",
+        "plugin_api": "1.0.0",
+    }
 
 
 def test_config_defaults_and_validation() -> None:
@@ -97,12 +104,10 @@ def test_source_avoids_forbidden_framework_patterns() -> None:
 def test_ui_assets_pass_static_validation_rules() -> None:
     """entry_html 不含禁止标签，资源路径合法且大小合规。"""
 
-    assets = {
-        "entry_html": "ui/index.html",
-        "styles": ["ui/styles.css"],
-        "scripts": ["ui/main.js"],
-    }
-    paths = [assets["entry_html"], *assets["styles"], *assets["scripts"]]
+    entry_html_path = "ui/index.html"
+    style_paths = ["ui/styles.css"]
+    script_paths = ["ui/main.js"]
+    paths: list[str] = [entry_html_path, *style_paths, *script_paths]
     for relative in paths:
         assert ".." not in relative
         path = PLUGIN_ROOT / relative
@@ -110,7 +115,7 @@ def test_ui_assets_pass_static_validation_rules() -> None:
         assert path.stat().st_size <= 5 * 1024 * 1024
         assert path.suffix in {".html", ".css", ".js"}
 
-    entry_html = (PLUGIN_ROOT / assets["entry_html"]).read_text(encoding="utf-8")
+    entry_html = (PLUGIN_ROOT / entry_html_path).read_text(encoding="utf-8")
     lowered = entry_html.lower()
     assert "<iframe" not in lowered
     assert "<object" not in lowered
@@ -120,6 +125,54 @@ def test_ui_assets_pass_static_validation_rules() -> None:
     main_js = (PLUGIN_ROOT / "ui/main.js").read_text(encoding="utf-8")
     assert "shadowRoot" in main_js
     assert 'querySelector(".html-sandbox-host")' in main_js
+    # HtmlSandbox 注入的全局变量名直接拼接 page_id，兜底键名必须与合法标识符一致
+    assert "__plugin_sys_stream_manager" in main_js
+    assert "__plugin_sys_stream-manager" not in main_js
+
+
+def test_ui_page_id_is_valid_js_identifier() -> None:
+    """page_id 会被 WebUI 直接拼接成点号访问的变量名，必须是合法标识符。"""
+
+    assert plugin_module.UI_PAGE_ID == "stream_manager"
+    assert plugin_module.UI_PAGE_ID.isidentifier()
+    assert "-" not in plugin_module.UI_PAGE_ID
+
+
+def test_plugin_module_loads_in_plugin_manager_order() -> None:
+    """按 PluginManager._load_from_folder 顺序加载 plugin.py 不触发循环导入。
+
+    PluginManager 会先把空的 ``chat_stream_manager.plugin`` 放进 ``sys.modules``
+    再执行模块文件；旧版 ``__init__.py`` 顶层反向导入 ``.plugin`` 会命中半初始化
+    模块并抛出 ImportError。这里在隔离的模块状态下复现该加载顺序。
+    """
+
+    saved = {
+        key: value
+        for key, value in sys.modules.items()
+        if key == "chat_stream_manager" or key.startswith("chat_stream_manager.")
+    }
+    try:
+        for key in list(sys.modules):
+            if key == "chat_stream_manager" or key.startswith("chat_stream_manager."):
+                del sys.modules[key]
+
+        spec = importlib.util.spec_from_file_location(
+            "chat_stream_manager.plugin",
+            PLUGIN_ROOT / "plugin.py",
+            submodule_search_locations=[str(PLUGIN_ROOT)],
+        )
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        sys.modules["chat_stream_manager.plugin"] = module
+        spec.loader.exec_module(module)
+
+        assert hasattr(module, "ChatStreamCleanerPlugin")
+        assert module.ChatStreamCleanerPlugin.plugin_name == "chat_stream_manager"
+    finally:
+        for key in list(sys.modules):
+            if key == "chat_stream_manager" or key.startswith("chat_stream_manager."):
+                del sys.modules[key]
+        sys.modules.update(saved)
 
 
 # ---------------------------------------------------------------------------
@@ -144,7 +197,7 @@ async def test_plugin_load_registers_html_page_with_assets(
     assert len(ui.registered) == 1
     kwargs = ui.registered[0]
     assert kwargs["plugin_name"] == "chat_stream_manager"
-    assert kwargs["page_id"] == "stream-manager"
+    assert kwargs["page_id"] == "stream_manager"
     assert kwargs["title"] == "消息流管理"
     assert kwargs["icon"] == "delete_sweep"
     assert kwargs["order"] == 60
@@ -250,9 +303,12 @@ async def test_plugin_unload_handles_unregister_failure(
 
 
 def test_plugin_components_and_metadata() -> None:
-    """插件元数据与组件列表正确。"""
+    """插件名与组件列表正确；版本等元数据只保留在 manifest 中。"""
 
+    manifest = json.loads((PLUGIN_ROOT / "manifest.json").read_text(encoding="utf-8"))
     plugin = ChatStreamCleanerPlugin()
     assert plugin.plugin_name == "chat_stream_manager"
-    assert plugin.plugin_version == "0.1.0"
     assert plugin.get_components() == [StreamCleanerRouter]
+    assert "plugin_version" not in ChatStreamCleanerPlugin.__dict__
+    assert "plugin_description" not in ChatStreamCleanerPlugin.__dict__
+    assert manifest["version"] == "0.1.0"
