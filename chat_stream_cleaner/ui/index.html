@@ -1,0 +1,152 @@
+<div class="stream-cleaner-app" id="stream-cleaner-app">
+  <header class="sc-header">
+    <div class="sc-heading">
+      <span class="material-symbols-rounded sc-heading-icon" aria-hidden="true">delete_sweep</span>
+      <div class="sc-heading-text">
+        <h1 class="sc-title">消息流管理</h1>
+        <p class="sc-subtitle">查看并批量清理核心聊天流及其历史消息与动作记录</p>
+      </div>
+    </div>
+    <div class="sc-header-actions">
+      <button type="button" class="sc-btn sc-btn-tonal" id="sc-refresh">
+        <span class="material-symbols-rounded" aria-hidden="true">refresh</span>
+        <span>刷新</span>
+      </button>
+      <button type="button" class="sc-btn sc-btn-primary" id="sc-edit-toggle">
+        <span class="material-symbols-rounded" id="sc-edit-toggle-icon" aria-hidden="true">edit</span>
+        <span id="sc-edit-toggle-label">编辑</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="sc-toolbar" aria-label="筛选">
+    <div class="sc-search">
+      <span class="material-symbols-rounded sc-search-icon" aria-hidden="true">search</span>
+      <input
+        type="search"
+        id="sc-search-input"
+        class="sc-search-input"
+        placeholder="搜索名称、stream_id、平台或群号"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="搜索消息流"
+      />
+    </div>
+    <div class="sc-selects">
+      <label class="sc-select-wrap">
+        <span class="sc-select-label">平台</span>
+        <select id="sc-platform-filter" class="sc-select" aria-label="按平台筛选">
+          <option value="">全部平台</option>
+        </select>
+      </label>
+      <label class="sc-select-wrap">
+        <span class="sc-select-label">类型</span>
+        <select id="sc-chat-type-filter" class="sc-select" aria-label="按聊天类型筛选">
+          <option value="">全部类型</option>
+          <option value="private">私聊</option>
+          <option value="group">群聊</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <div class="sc-banner" id="sc-result-banner" hidden>
+    <div class="sc-banner-body" id="sc-result-banner-body"></div>
+    <button type="button" class="sc-icon-btn" id="sc-banner-close" aria-label="关闭结果提示">
+      <span class="material-symbols-rounded" aria-hidden="true">close</span>
+    </button>
+  </div>
+
+  <div class="sc-edit-bar" id="sc-edit-bar" hidden>
+    <label class="sc-check sc-check-all">
+      <input type="checkbox" id="sc-select-all" />
+      <span id="sc-select-all-label">全选当前 (0)</span>
+    </label>
+    <span class="sc-selection-stats" id="sc-selection-stats">已选 0 / 当前可见 0</span>
+    <span class="sc-spacer"></span>
+    <button type="button" class="sc-btn sc-btn-text" id="sc-clear-selection" disabled>
+      清空选择
+    </button>
+    <button type="button" class="sc-btn sc-btn-danger" id="sc-delete-selected" disabled>
+      <span class="material-symbols-rounded" aria-hidden="true">delete</span>
+      <span id="sc-delete-selected-label">删除所选 (0)</span>
+    </button>
+  </div>
+
+  <div class="sc-loading" id="sc-loading" hidden>
+    <span class="sc-spinner" aria-hidden="true"></span>
+    <span>正在加载消息流…</span>
+  </div>
+
+  <div class="sc-empty" id="sc-empty" hidden>
+    <span class="material-symbols-rounded sc-empty-icon" aria-hidden="true">inbox</span>
+    <p class="sc-empty-title" id="sc-empty-title">暂无消息流</p>
+    <p class="sc-empty-hint" id="sc-empty-hint">没有符合筛选条件的聊天流</p>
+  </div>
+
+  <div class="sc-list" id="sc-list" role="list"></div>
+
+  <footer class="sc-footer">
+    <span id="sc-footer-count">共 0 条消息流</span>
+    <span>仅操作核心 chat_streams / messages / action_records，不触碰任何插件数据</span>
+  </footer>
+
+  <div class="sc-modal-backdrop" id="sc-modal" hidden>
+    <div class="sc-modal" role="dialog" aria-modal="true" aria-labelledby="sc-modal-title">
+      <div class="sc-modal-header">
+        <div class="sc-modal-title-wrap">
+          <span class="material-symbols-rounded sc-modal-icon" aria-hidden="true">warning</span>
+          <h2 class="sc-modal-title" id="sc-modal-title">确认彻底删除</h2>
+        </div>
+        <button type="button" class="sc-icon-btn" id="sc-modal-close" aria-label="关闭">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="sc-modal-body" id="sc-modal-body">
+        <div class="sc-loading" id="sc-preview-loading">
+          <span class="sc-spinner" aria-hidden="true"></span>
+          <span>正在统计影响范围…</span>
+        </div>
+        <div id="sc-preview-content" hidden>
+          <div class="sc-alert sc-alert-danger">
+            <span class="material-symbols-rounded" aria-hidden="true">error</span>
+            <div>
+              <strong>此操作不可恢复</strong>
+              <p>所选聊天流及其核心历史消息与动作记录将被永久删除。</p>
+            </div>
+          </div>
+          <div class="sc-alert sc-alert-info">
+            <span class="material-symbols-rounded" aria-hidden="true">shield</span>
+            <div>仅清理 Neo-MoFox 核心聊天流与历史记录，不会修改或删除任何记忆插件与摘要数据。</div>
+          </div>
+          <div class="sc-preview-totals" id="sc-preview-totals"></div>
+          <div class="sc-preview-list" id="sc-preview-list"></div>
+          <button type="button" class="sc-btn sc-btn-text sc-preview-expand" id="sc-preview-expand" hidden>
+            展开查看全部
+          </button>
+          <div class="sc-alert sc-alert-warning" id="sc-processing-box" hidden>
+            <span class="material-symbols-rounded" aria-hidden="true">sync</span>
+            <div>
+              <strong id="sc-processing-title">部分流正在处理中</strong>
+              <p id="sc-processing-detail"></p>
+              <label class="sc-check sc-force-check">
+                <input type="checkbox" id="sc-force-checkbox" />
+                <span>强制删除正在处理中的流（可能中断进行中的对话）</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="sc-modal-error" id="sc-modal-error" hidden></div>
+      </div>
+      <div class="sc-modal-footer" id="sc-modal-footer">
+        <button type="button" class="sc-btn sc-btn-tonal" id="sc-modal-cancel">取消</button>
+        <button type="button" class="sc-btn sc-btn-danger" id="sc-modal-confirm" disabled>
+          <span class="material-symbols-rounded" aria-hidden="true">delete_forever</span>
+          <span id="sc-modal-confirm-label">确认彻底删除</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sc-toast" id="sc-toast" hidden></div>
+</div>
