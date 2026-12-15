@@ -70,15 +70,32 @@
     return null;
   }
 
-  async function request(path, options = {}) {
-    const sysObj = getSys();
-    if (sysObj && typeof sysObj.request === "function") {
-      return await sysObj.request(API_BASE + path, options);
+  function readAuthToken() {
+    // WebUI 登录后会把口令令牌写入 sessionStorage（key: neo_token），
+    // 与全局 X-API-Key / Bearer 校验保持一致。
+    try {
+      const token = window.sessionStorage ? window.sessionStorage.getItem("neo_token") : null;
+      return token || null;
+    } catch (_err) {
+      return null;
     }
+  }
+
+  async function request(path, options = {}) {
+    // 注意：不走 sys.request。它基于 WebUI 的 axios 实例，请求拦截器会写入
+    // X-API-Key / Authorization；同时 HtmlSandbox 对 XMLHttpRequest.send 的补丁
+    // 会再次写入同名请求头。XMLHttpRequest.setRequestHeader 对同名头是追加语义，
+    // 服务端最终收到 "public1d, public1d" 这类拼接值，VerifiedDep 校验失败返回 403。
+    // 直接使用 fetch：HtmlSandbox 的 fetch 补丁通过 Headers.set 写入（覆盖而非追加），
+    // 不会产生重复头；这里显式携带令牌，兼容未打补丁的环境。
     const requestOptions = {
       method: options.method || "GET",
       headers: Object.assign({}, options.headers || {}),
     };
+    const token = readAuthToken();
+    if (token) {
+      requestOptions.headers["X-API-Key"] = token;
+    }
     if (options.body !== undefined) {
       requestOptions.headers["Content-Type"] = "application/json";
       requestOptions.body = JSON.stringify(options.body);

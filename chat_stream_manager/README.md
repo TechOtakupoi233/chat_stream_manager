@@ -130,7 +130,7 @@
 - **前端沙箱约束**：
   - 页面为 HTML 片段，样式与脚本放在 Shadow Root 内；
   - 脚本通过 `document.querySelector(".html-sandbox-host").shadowRoot` 定位 DOM，不使用 `document.getElementById`；
-  - 优先使用 `sys.request` / `sys.ui.toast`，`entry_html` 不含 `<iframe>` / `<object>` / `<embed>`；
+  - 接口请求直接使用 `fetch` 并显式读取 `sessionStorage.neo_token` 作为 `X-API-Key`（同时兼容 HtmlSandbox 的 fetch 补丁），**不要用 `sys.request`**：其 axios 拦截器与沙箱 XHR 补丁会重复写入 `X-API-Key`，被拼接成 `"key, key"` 后触发 `VerifiedDep` 403；提示仍优先 `sys.ui.toast`，`entry_html` 不含 `<iframe>` / `<object>` / `<embed>`；
   - 脚本重载前通过 `window.__scDispose` 释放定时器与监听，避免泄漏。
 - **框架规范**：不使用 `logger.exception`（Neo-MoFox 的 `Logger` 无此方法，统一 `logger.error(..., exc_info=True)`），不使用裸 `asyncio.create_task`。
   Ruff 的 `G201`（建议改 `logger.exception`）与 `BLE001`（宽泛捕获 `Exception`）在本插件属误报，检查时用 `--ignore G201,BLE001` 忽略。
